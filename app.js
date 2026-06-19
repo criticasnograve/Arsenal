@@ -1,3 +1,8 @@
+/* ═══════════════════════════════════════════
+   ARSENAL — Críticas no Grave
+   App Logic (preserved + enhanced)
+   ═══════════════════════════════════════════ */
+
 const content = document.getElementById('content');
 const toastEl = document.getElementById('toast');
 
@@ -21,6 +26,7 @@ function setupTabs() {
   const produtosPanel = document.getElementById('produtosPanel');
   const canalPanel = document.getElementById('canalPanel');
   const notice = document.querySelector('.notice');
+  const indicator = document.getElementById('tabIndicator');
 
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
@@ -33,9 +39,15 @@ function setupTabs() {
       produtosPanel.classList.toggle('active', isProdutos);
       canalPanel.classList.toggle('active', !isProdutos);
 
-      notice.textContent = isProdutos
-        ? 'GRAVADO • Clique na imagem para abrir o produto'
-        : 'GRAVADO • Links oficiais do canal';
+      // Slide the indicator
+      if (indicator) {
+        indicator.classList.toggle('right', !isProdutos);
+      }
+
+      // Update notice text
+      notice.innerHTML = isProdutos
+        ? '<span class="notice-dot"></span>GRAVADO • Clique na imagem para abrir o produto'
+        : '<span class="notice-dot"></span>GRAVADO • Links oficiais do canal';
     });
   });
 }
@@ -71,7 +83,7 @@ function renderProducts(data) {
   }
 
   content.className = 'grid';
-  content.innerHTML = products.map((product) => {
+  content.innerHTML = products.map((product, index) => {
     const productUrl = escapeHtml(product.productUrl);
     const videoUrl = String(product.videoUrl || '').trim();
     const safeVideoUrl = escapeHtml(videoUrl);
@@ -80,11 +92,17 @@ function renderProducts(data) {
     const imageUrl = escapeHtml(product.imageUrl);
     const shareTitle = escapeHtml(product.title || 'Produto do Críticas no Grave');
 
+    // Stagger animation delay per card
+    const delay = Math.min(index * 0.08, 0.5);
+
     return `
-      <article class="card">
+      <article class="card" style="animation-delay:${delay}s">
         <a class="poster" href="${productUrl}" target="_blank" rel="noopener noreferrer" aria-label="Abrir produto: ${title}">
           <img src="${imageUrl}" alt="${title}" loading="lazy">
-          <span class="poster-tag">Ver produto</span>
+          <span class="poster-tag">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Ver produto
+          </span>
         </a>
 
         <div class="body">
@@ -99,7 +117,7 @@ function renderProducts(data) {
               ${
                 videoUrl
                   ? `<a class="mini-button youtube" href="${safeVideoUrl}" target="_blank" rel="noopener noreferrer">Ver vídeo</a>`
-                  : `<button class="mini-button youtube" type="button" disabled style="opacity:.45; cursor:not-allowed;">Sem vídeo</button>`
+                  : `<button class="mini-button youtube" type="button" disabled style="opacity:.35; cursor:not-allowed;">Sem vídeo</button>`
               }
             </div>
           </div>
@@ -107,6 +125,14 @@ function renderProducts(data) {
       </article>
     `;
   }).join('');
+
+  // Initialize background slideshow with product images
+  const imageUrls = products
+    .map(p => p.imageUrl)
+    .filter(url => url && url.trim());
+  if (imageUrls.length) {
+    initBackgroundSlideshow(imageUrls);
+  }
 }
 
 function renderError(error) {
@@ -144,6 +170,61 @@ function loadProductsJsonp() {
   };
 
   document.body.appendChild(script);
+}
+
+/* ── Background Slideshow ──────────────── */
+function initBackgroundSlideshow(imageUrls) {
+  const container = document.getElementById('bgSlideshow');
+  if (!container || !imageUrls.length) return;
+
+  let currentIndex = 0;
+  const imgs = [];
+
+  // Create img elements for each product image
+  imageUrls.forEach((url, i) => {
+    const img = document.createElement('img');
+    img.className = 'bg-slideshow-img';
+    img.src = url;
+    img.alt = '';
+    img.loading = i === 0 ? 'eager' : 'lazy';
+    // Insert before the overlay div
+    container.insertBefore(img, container.firstChild);
+    imgs.push(img);
+  });
+
+  // Activate the first image after a short delay for smooth entrance
+  setTimeout(() => {
+    if (imgs[0]) imgs[0].classList.add('active');
+  }, 300);
+
+  // Only start cycling if there are multiple images
+  if (imgs.length <= 1) return;
+
+  setInterval(() => {
+    // Remove active from current
+    imgs[currentIndex].classList.remove('active');
+
+    // Reset transform for next smooth zoom
+    const prev = imgs[currentIndex];
+    prev.style.transition = 'opacity 2s ease';
+    setTimeout(() => {
+      prev.style.transition = 'opacity 2s ease, transform 12s ease';
+      prev.style.transform = 'scale(1.08)';
+    }, 2100);
+
+    // Move to next
+    currentIndex = (currentIndex + 1) % imgs.length;
+
+    // Reset the next image's scale before showing
+    const next = imgs[currentIndex];
+    next.style.transition = 'none';
+    next.style.transform = 'scale(1.08)';
+
+    // Force reflow then animate
+    void next.offsetHeight;
+    next.style.transition = 'opacity 2s ease, transform 12s ease';
+    next.classList.add('active');
+  }, 10000);
 }
 
 setupTabs();
