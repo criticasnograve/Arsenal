@@ -7,6 +7,7 @@
   --line: #2a2a32;
   --accent: #ef4444;
   --accent2: #7f1d1d;
+  --gold: #f59e0b;
 }
 
 * { box-sizing: border-box; }
@@ -16,6 +17,7 @@ body {
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background:
     radial-gradient(circle at top, rgba(239, 68, 68, .18), transparent 30rem),
+    radial-gradient(circle at bottom right, rgba(245, 158, 11, .08), transparent 28rem),
     linear-gradient(180deg, #050506, #0b0b0f 45%, #050506);
   color: var(--text);
   min-height: 100vh;
@@ -57,6 +59,37 @@ h1 {
   line-height: 1.55;
 }
 
+.tabs {
+  margin: 22px auto 0;
+  width: min(440px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(17, 17, 22, .72);
+}
+
+.tab {
+  border: 0;
+  min-height: 42px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 950;
+  letter-spacing: .03em;
+  cursor: pointer;
+}
+
+.tab.active {
+  color: white;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 14px 38px rgba(239, 68, 68, .18);
+}
+
 .notice {
   display: inline-flex;
   gap: 8px;
@@ -68,6 +101,14 @@ h1 {
   color: #e4e4e7;
   background: rgba(17, 17, 22, .72);
   font-size: 13px;
+}
+
+.panel-tab {
+  display: none;
+}
+
+.panel-tab.active {
+  display: block;
 }
 
 .grid {
@@ -182,7 +223,7 @@ h1 {
   background: linear-gradient(135deg, var(--accent), var(--accent2));
 }
 
-.button:hover, .mini-button:hover {
+.button:hover, .mini-button:hover, .link-card:hover {
   filter: brightness(1.08);
 }
 
@@ -212,6 +253,120 @@ h1 {
   background: rgba(17, 17, 22, .72);
   border-radius: 22px;
   color: var(--muted);
+}
+
+.links-shell {
+  margin-top: 24px;
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background:
+    linear-gradient(135deg, rgba(239, 68, 68, .10), transparent 40%),
+    rgba(17, 17, 22, .82);
+  box-shadow: 0 30px 90px rgba(0,0,0,.33);
+}
+
+.links-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+
+.section-kicker {
+  color: var(--accent);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.links-head h2 {
+  margin: 0;
+  font-size: clamp(26px, 6vw, 54px);
+  line-height: .90;
+  letter-spacing: -.055em;
+  text-transform: uppercase;
+}
+
+.links-head p {
+  margin: 0;
+  max-width: 360px;
+  color: var(--muted);
+  line-height: 1.45;
+  font-size: 14px;
+}
+
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.link-card {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  min-height: 154px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(23, 23, 29, .86);
+  text-decoration: none;
+  color: white;
+  overflow: hidden;
+  transition: transform .18s ease, border-color .18s ease, filter .18s ease;
+}
+
+.link-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(239,68,68,.55);
+}
+
+.link-card.primary {
+  background:
+    linear-gradient(135deg, rgba(34, 197, 94, .18), transparent 55%),
+    rgba(23, 23, 29, .90);
+}
+
+.link-card.support {
+  background:
+    linear-gradient(135deg, rgba(245, 158, 11, .20), transparent 55%),
+    rgba(23, 23, 29, .90);
+}
+
+.link-label {
+  width: fit-content;
+  color: #f4f4f5;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(5, 5, 6, .42);
+  padding: 6px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 950;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.link-card strong {
+  font-size: 22px;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+
+.link-card small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.mini-note {
+  margin-top: 16px;
+  color: #a1a1aa;
+  font-size: 13px;
+  text-align: center;
 }
 
 footer {
@@ -245,10 +400,14 @@ footer {
 
 @media (max-width: 860px) {
   .grid { grid-template-columns: repeat(2, 1fr); }
+  .links-head { display: grid; text-align: center; justify-items: center; }
+  .links-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 560px) {
   .wrap { width: min(100% - 20px, 1120px); padding-top: 10px; }
   .grid { grid-template-columns: 1fr; gap: 16px; }
   .card { border-radius: 22px; }
+  .links-grid { grid-template-columns: 1fr; }
+  .link-card { min-height: 128px; }
 }

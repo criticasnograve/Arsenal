@@ -16,6 +16,30 @@ function toast(message) {
   setTimeout(() => toastEl.classList.remove('show'), 1800);
 }
 
+function setupTabs() {
+  const tabs = document.querySelectorAll('.tab');
+  const produtosPanel = document.getElementById('produtosPanel');
+  const canalPanel = document.getElementById('canalPanel');
+  const notice = document.querySelector('.notice');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(item => item.classList.remove('active'));
+      tab.classList.add('active');
+
+      const tabName = tab.dataset.tab;
+      const isProdutos = tabName === 'produtos';
+
+      produtosPanel.classList.toggle('active', isProdutos);
+      canalPanel.classList.toggle('active', !isProdutos);
+
+      notice.textContent = isProdutos
+        ? 'GRAVADO • Clique na imagem para abrir o produto'
+        : 'GRAVADO • Links oficiais do canal';
+    });
+  });
+}
+
 async function shareProduct(url, title) {
   const text = title ? `${title}\n${url}` : url;
 
@@ -122,4 +146,5 @@ function loadProductsJsonp() {
   document.body.appendChild(script);
 }
 
+setupTabs();
 loadProductsJsonp();
